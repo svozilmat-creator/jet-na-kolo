@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jet na kolo? – Olomouc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c10;
+  --accent: #e8ff47;
+  --danger: #ff5c35;
+  --cyan: #35c8ff;
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --card: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.07);
+  --border-active: rgba(232,255,71,0.5);
+  --glow: rgba(232,255,71,0.06);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-weight: 400;
+  padding: 28px 20px 60px;
+  min-height: 100vh;
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+
+/* HEADER */
+.hud-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 0.65rem;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--accent); opacity: 0.65; margin-bottom: 8px;
+}
+h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: clamp(2.8rem, 9vw, 4.4rem);
+  text-transform: uppercase; letter-spacing: 0.03em;
+  color: #fff; line-height: 0.95; margin-bottom: 8px;
+}
+h1 span { color: var(--accent); }
+.sub {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.72rem; color: var(--muted);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+/* CONTROLS */
+.ctrl-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+.btn {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 0.78rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--muted); padding: 7px 16px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s;
+  position: relative;
+}
+.btn:hover {
+  color: var(--accent); border-color: var(--border-active);
+  background: var(--glow); transform: translateY(-1px);
+  box-shadow: 0 4px 18px rgba(232,255,71,0.12);
+}
+.btn.active {
+  color: var(--accent); border-color: var(--border-active);
+  background: var(--glow);
+}
+.btn.active::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 2px; background: var(--accent); border-radius: 8px 8px 0 0;
+}
+.btn.day { font-size: 0.88rem; padding: 8px 20px; }
+.btn-refresh {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 0.78rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--accent); color: #0a0c10;
+  border: none; padding: 8px 18px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s;
+  margin-left: auto;
+}
+.btn-refresh:hover { transform: translateY(-1px); box-shadow: 0 4px 22px rgba(232,255,71,0.32); }
+.sep { width: 1px; height: 28px; background: var(--border); margin: 0 2px; }
+.ts {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.62rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--muted);
+  opacity: 0.5; margin-bottom: 20px;
+}
+
+/* SEC LABEL */
+.sec-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 12px;
+}
+
+/* CARD */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px 22px; margin-bottom: 12px;
+}
+
+/* LOADING / ERROR */
+.loading {
+  text-align: center; padding: 80px 0;
+  color: var(--muted);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.spin { display: inline-block; animation: spin 0.9s linear infinite; font-size: 28px; margin-bottom: 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.err {
+  background: rgba(255,92,53,0.07); border: 1px solid rgba(255,92,53,0.25);
+  color: #ff9070; padding: 22px; border-radius: 14px;
+  font-size: 0.85rem; line-height: 1.8;
+}
+.err code {
+  display: inline-block; background: rgba(255,255,255,0.06);
+  padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; margin: 6px 0;
+}
+
+/* ALERTS */
+.alert {
+  border-left: 3px solid; padding: 10px 16px;
+  font-size: 0.82rem; margin-bottom: 10px;
+  border-radius: 0 10px 10px 0; line-height: 1.5; font-weight: 400;
+}
+.alert.warn  { border-color: var(--accent); background: rgba(232,255,71,0.05); color: #eff0a0; }
+.alert.danger{ border-color: var(--danger); background: rgba(255,92,53,0.07); color: #ffb09a; }
+
+/* VERDICT */
+.verdict {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px 24px; margin-bottom: 12px;
+  position: relative; overflow: hidden;
+}
+.verdict::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 2px; background: var(--vc, var(--accent));
+}
+.v-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.v-main  { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: clamp(2rem,7vw,3.2rem); text-transform: uppercase; letter-spacing: 0.03em; line-height: 1; }
+.v-score { font-family: 'Barlow Condensed', sans-serif; font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+.v-sub   { font-size: 0.83rem; color: #9ca3af; margin-top: 8px; line-height: 1.5; font-weight: 300; }
+
+/* COMPASS */
+.compass-card { display: grid; grid-template-columns: 110px 1fr; gap: 20px; align-items: center; }
+.d-label  { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.d-wind   { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.25rem; text-transform: uppercase; color: var(--danger); letter-spacing: 0.03em; margin-bottom: 12px; }
+.d-rec    { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.05rem; text-transform: uppercase; color: var(--accent); letter-spacing: 0.03em; margin-bottom: 2px; }
+.d-town   { font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; font-weight: 700; color: var(--cyan); letter-spacing: 0.05em; margin-bottom: 6px; }
+.d-reason { font-size: 0.77rem; color: #9ca3af; line-height: 1.55; font-weight: 300; }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 12px; }
+@media(min-width:480px){ .stats-grid { grid-template-columns: repeat(4,1fr); } }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+.s-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.s-val   { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 2rem; line-height: 1; color: var(--text); }
+.s-unit  { font-size: 0.82rem; color: var(--muted); margin-left: 2px; }
+.s-sub   { font-size: 0.7rem; color: #4b5563; margin-top: 5px; font-weight: 300; }
+
+/* HOURLY */
+.h-head { display: grid; grid-template-columns: 40px 20px 1fr 42px 42px; gap: 0 8px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.hrow   { display: grid; grid-template-columns: 40px 20px 1fr 42px 42px; gap: 0 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.78rem; cursor: pointer; border-radius: 6px; transition: background 0.1s; }
+.hrow:last-child { border-bottom: none; }
+.hrow:hover { background: rgba(255,255,255,0.03); }
+.hrow.sel   { background: rgba(232,255,71,0.05); }
+.h-time { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 0.04em; }
+.hbar-bg { height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+.hbar    { height: 100%; border-radius: 2px; }
+
+/* BEST WINDOW */
+.bestwin {
+  background: rgba(232,255,71,0.04); border: 1px solid rgba(232,255,71,0.18);
+  border-radius: 14px; padding: 20px 22px; margin-bottom: 12px;
+  position: relative; overflow: hidden;
+}
+.bestwin::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); }
+.bw-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); opacity: 0.7; margin-bottom: 8px; }
+.bw-time  { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.9rem; color: var(--accent); letter-spacing: 0.03em; margin-bottom: 5px; }
+.bw-sub   { font-size: 0.8rem; color: #9ca3af; line-height: 1.6; font-weight: 300; }
+
+/* TIPS */
+.tip-row  { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.8rem; color: var(--text); line-height: 1.5; font-weight: 300; }
+.tip-row:last-child { border-bottom: none; }
+.tip-icon { font-size: 15px; padding-top: 1px; }
+.tip-cat  { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cyan); margin-right: 6px; }
+
+/* DAY LABEL */
+.day-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+
+/* FOOTER */
+.foot { margin-top: 24px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); opacity: 0.4; line-height: 1.9; }
+.foot a { color: inherit; text-decoration: none; }
+.foot a:hover { color: var(--accent); opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud-badge">🚴 Cykloporadce · Sport HUD</div>
+  <h1>Jet na<br><span>kolo?</span></h1>
+  <div class="sub">49.5938°N · 17.2509°E · Olomouc · Open-Meteo</div>
+
+  <div class="ctrl-row" id="dayRow">
+    <button class="btn day active" data-day="0">Dnes</button>
+    <button class="btn day" data-day="1">Zítra</button>
+    <button class="btn day" data-day="2">Pozítří</button>
+    <div class="sep"></div>
+    <button class="btn-refresh" id="btnRefresh">↻ Refresh</button>
+  </div>
+  <div class="ctrl-row" id="hourRow">
+    <button class="btn active" data-offset="0">Teď</button>
+    <button class="btn" data-offset="2">+2h</button>
+    <button class="btn" data-offset="4">+4h</button>
+    <button class="btn" data-offset="6">+6h</button>
+  </div>
+  <div class="ts" id="ts"></div>
+  <div id="app"><div class="loading"><div class="spin">◌</div><br>Načítám data…</div></div>
+</div>
+
+<script>
+(function(){
+const LAT=49.5938,LON=17.2509;
+const DIRS=["S","SSV","SV","VSV","V","VJV","JV","JJV","J","JJZ","JZ","ZJZ","Z","ZSZ","SZ","SSZ"];
+const DIRS_FULL={S:"Sever",SSV:"Sev-severovýchod",SV:"Severovýchod",VSV:"Vých-severovýchod",V:"Východ",VJV:"Vých-jihovýchod",JV:"Jihovýchod",JJV:"Jih-jihovýchod",J:"Jih",JJZ:"Jih-jihozápad",JZ:"Jihozápad",ZJZ:"Záp-jihozápad",Z:"Západ",ZSZ:"Záp-severozápad",SZ:"Severozápad",SSZ:"Sev-severozápad"};
+const WMO={0:"Jasno",1:"Převážně jasno",2:"Polojasno",3:"Zataženo",45:"Mlha",48:"Námraza",51:"Slabé mrholení",53:"Mrholení",55:"Silné mrholení",61:"Slabý déšť",63:"Déšť",65:"Silný déšť",71:"Slabé sněžení",73:"Sněžení",75:"Silné sněžení",80:"Přeháňky",81:"Silné přeháňky",82:"Bouřkové přeháňky",95:"Bouřka",96:"Bouřka s krupobitím",99:"Silná bouřka"};
+const CZ_DAYS=["neděle","pondělí","úterý","středa","čtvrtek","pátek","sobota"];
+const DIR_TOWNS={S:"→ Šternberk (15 km)",SSV:"→ Šumperk",SV:"→ Hranice na Moravě",VSV:"→ Hranice / Val. Meziříčí",V:"→ Lipník nad Bečvou",VJV:"→ Přerov (okraj)",JV:"→ Přerov (25 km)",JJV:"→ Hulín",J:"→ Kroměříž (25 km)",JJZ:"→ Kojetín",JZ:"→ Prostějov (20 km)",ZJZ:"→ Prostějov západ",Z:"→ Litovel (15 km)",ZSZ:"→ Uničov západ",SZ:"→ Uničov (15 km)",SSZ:"→ Šternberk sev."};
+
+let _data=null,_day=0,_selIdx=null;
+// _selIdx: absolutní index do hourly pole = právě zobrazená hodina
+// null = nebylo nic vybráno (použij aktuální čas)
+
+const d2dir=d=>DIRS[Math.round(((d%360)+360)%360/22.5)%16];
+const adiff=(a,b)=>{const d=Math.abs(((a-b)+360)%360);return d>180?360-d:d};
+const wmoIcon=(c,day)=>{c=+c;if(c===0)return day?"☀️":"🌙";if(c<=2)return"🌤️";if(c===3)return"☁️";if(c<=48)return"🌫️";if(c<=55)return"🌦️";if(c<=65)return"🌧️";if(c<=75)return"❄️";if(c<=82)return"🌦️";return"⛈️"};
+const wc=w=>w>40?"#ff5c35":w>25?"#e8ff47":"#35c8ff";
+const rc=r=>r>2?"#ff5c35":r>0.3?"#e8ff47":"#35c8ff";
+
+function calcScore(rain,wind,gust,temp,wmo){
+  // Každá složka dává 0-100, výsledek je vážený průměr
+
+  // TEPLOTA: ideál 20-24°C → 100, klesá oběma směry
+  let tScore;
+  if(temp>=20&&temp<=24) tScore=100;
+  else if(temp>=15&&temp<20) tScore=85-(20-temp)*4;
+  else if(temp>24&&temp<=30) tScore=85-(temp-24)*5;
+  else if(temp>=10&&temp<15) tScore=60-(15-temp)*6;
+  else if(temp>30&&temp<=35) tScore=55-(temp-30)*7;
+  else if(temp>=5&&temp<10)  tScore=18;
+  else if(temp>35&&temp<=38) tScore=8;
+  else if(temp>=0&&temp<5)   tScore=5;
+  else tScore=0; // pod 0°C nebo nad 38°C
+
+  // VÍTR (průměrný): ideál 0-10 km/h → 100
+  let wScore;
+  if(wind<=10) wScore=100;
+  else if(wind<=20) wScore=100-(wind-10)*4;   // 100→60
+  else if(wind<=30) wScore=60-(wind-20)*4;    // 60→20
+  else if(wind<=45) wScore=20-(wind-30)*1.2;  // 20→2
+  else wScore=0;
+
+  // NÁRAZY: bonus/malus navíc
+  let gPenalty=0;
+  if(gust>60) gPenalty=40;
+  else if(gust>45) gPenalty=25;
+  else if(gust>35) gPenalty=15;
+  else if(gust>25) gPenalty=8;
+
+  // SRÁŽKY: 0 mm/h = 100, jakékoliv srážky drasticky snižují
+  let rScore;
+  if(rain===0) rScore=100;
+  else if(rain<=0.1) rScore=75;
+  else if(rain<=0.5) rScore=50;
+  else if(rain<=2)   rScore=20;
+  else if(rain<=5)   rScore=5;
+  else rScore=0;
+
+  // POČASÍ (WMO kód): jasno/polojasno = plný bonus
+  let skyScore;
+  if(wmo<=1) skyScore=100;       // jasno, převážně jasno
+  else if(wmo<=2) skyScore=85;   // polojasno
+  else if(wmo===3) skyScore=65;  // zataženo
+  else if(wmo<=48) skyScore=40;  // mlha
+  else if(wmo<=55) skyScore=30;  // mrholení
+  else if(wmo<=65) skyScore=10;  // déšť
+  else if(wmo<=77) skyScore=5;   // sníh
+  else if(wmo<=82) skyScore=15;  // přeháňky
+  else skyScore=0;               // bouřka
+
+  // Vážený průměr: teplota 25%, vítr 30%, srážky 30%, počasí 15%
+  const raw = tScore*0.25 + Math.max(0,wScore-gPenalty)*0.30 + rScore*0.30 + skyScore*0.15;
+
+  // Extrémní teplota strhne celé skóre bez ohledu na ostatní podmínky
+  let tempMult=1;
+  if(temp<0||temp>38) tempMult=0;
+  else if(temp<3||temp>36) tempMult=0.15;
+  else if(temp<5||temp>34) tempMult=0.30;
+  else if(temp<8||temp>32) tempMult=0.55;
+  else if(temp<10||temp>30) tempMult=0.75;
+
+  return Math.round(Math.max(0, Math.min(100, raw*tempMult)));
+}
+
+function dirRec(windDeg,windKmh){
+  if(windKmh<15)return{text:"Libovolný",town:"Šternberk · Kroměříž · Litovel · Prostějov",reason:"Vítr je slabý – směr jízdy nehraje roli.",deg:null};
+  const cw=(windDeg+90)%360,ccw=(windDeg-90+360)%360;
+  const tail=(windDeg+180)%360;
+  const best=adiff(cw,tail)<=adiff(ccw,tail)?cw:ccw;
+  const alt=adiff(cw,tail)<=adiff(ccw,tail)?ccw:cw;
+  const bD=d2dir(best),aD=d2dir(alt);
+  return{text:`${DIRS_FULL[bD]} nebo ${DIRS_FULL[aD]}`,town:`${DIR_TOWNS[bD]||""} · ${DIR_TOWNS[aD]||""}`,reason:`Bočák → vyhneš se čelnímu větru. ${windKmh>30?"Vyhni se přímé trase do/proti větru!":"Zpátky bude bočák z druhé strany."}`,deg:best};
+}
+
+function cyclingTips(temp,feels,wind,gust,rain,wmo,prob){
+  const t=[];
+  if(feels<0)t.push({icon:"🧤",cat:"Oblečení",text:"Zimní výbava – rukavice, čepice pod helmu, návleky na boty, termobunda."});
+  else if(feels<5)t.push({icon:"🧥",cat:"Oblečení",text:"Fleece nebo softshell, dlouhé kalhoty, tenké rukavice."});
+  else if(feels<12)t.push({icon:"🚴",cat:"Oblečení",text:"Větrovka nebo dres s dlouhým rukávem, případně návleky."});
+  else if(feels<20)t.push({icon:"👕",cat:"Oblečení",text:"Krátký dres, arm-warmery na start, odloží se po rozkoupání."});
+  else t.push({icon:"☀️",cat:"Oblečení",text:"Lehký krátký dres – nezapomeň na opalovací krém."});
+  if(temp>25)t.push({icon:"💧",cat:"Hydratace",text:"Vedro – min. 2 bidony, doplňuj každých 20 min i bez žízně."});
+  else if(temp>18)t.push({icon:"💧",cat:"Hydratace",text:"1 bidon/hod, výjezd nad 2 hod → iontový nápoj."});
+  if(rain>0.5||prob>65)t.push({icon:"🌧️",cat:"Mokrý povrch",text:"Delší brzdná dráha, pozor na kovové poklice a tramvajové pásy."});
+  if(rain>0.5)t.push({icon:"🥽",cat:"Vybavení",text:"Čiré brýle nebo bez brýlí – kapky zamlžují výhled."});
+  if(wmo>=45&&wmo<=48)t.push({icon:"🌫️",cat:"Viditelnost",text:"Mlha – přední i zadní světlo, reflexní prvky, jet pomaleji."});
+  else if(wmo===3)t.push({icon:"💡",cat:"Viditelnost",text:"Zataženo – zadní blikačka, auta tě hůř vidí."});
+  if(gust>50)t.push({icon:"💨",cat:"Vítr",text:"Extrémní nárazy – pozor na sjezdech a v otevřeném terénu."});
+  else if(gust>35)t.push({icon:"💨",cat:"Vítr",text:"Silné nárazy – při vyjíždění ze závětří čekej náhlé poryvy."});
+  else if(wind>25)t.push({icon:"💨",cat:"Vítr",text:"Silný vítr – jeď v závěsu, šetří až 30 % energie."});
+  if(wmo>=71&&wmo<=77)t.push({icon:"❄️",cat:"Bezpečnost",text:"Sněžení – kluzko zejména na mostech a ve stínu."});
+  if(temp<2&&rain>0)t.push({icon:"🧊",cat:"Bezpečnost",text:"Riziko náledí – mokrý asfalt pod 2°C může namrzat."});
+  if(wmo>=95)t.push({icon:"⛈️",cat:"Bezpečnost",text:"Bouřka – nevyjíždět! Vyhni se stromům a otevřeným prostranstvím."});
+  if(wmo<=2&&temp>20)t.push({icon:"🕶️",cat:"Vybavení",text:"Sluneční brýle – přímé slunce při jízdě unavuje oči."});
+  if(temp>32)t.push({icon:"🌡️",cat:"Zdraví",text:"Vedro – vyjíždět ráno nebo večer, vyhni se 11–15 hod."});
+  return t;
+}
+
+function compass(windDeg,recDeg){
+  const pt=(deg,r)=>{const rad=deg*Math.PI/180;return[50+r*Math.sin(rad),50-r*Math.cos(rad)]};
+  const[wx,wy]=pt(windDeg,28),[wb1x,wb1y]=pt((windDeg+150)%360,14),[wb2x,wb2y]=pt((windDeg-150+360)%360,14);
+  let ra='';
+  if(recDeg!=null){const[rx,ry]=pt(recDeg,32),[rb1x,rb1y]=pt((recDeg+155)%360,12),[rb2x,rb2y]=pt((recDeg-155+360)%360,12);ra=`<polygon points="${rx},${ry} ${rb1x},${rb1y} ${rb2x},${rb2y}" fill="#e8ff47" opacity=".95"/>`;}
+  const ticks=[0,90,180,270].map(d=>{const[x1,y1]=pt(d,38),[x2,y2]=pt(d,44);return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>`}).join('');
+  const lbls=[["S",0],["V",90],["J",180],["Z",270]].map(([l,d])=>{const[x,y]=pt(d,33);return`<text x="${x}" y="${y+3}" text-anchor="middle" font-size="7" fill="#6b7280" font-family="Barlow Condensed,sans-serif" font-weight="700">${l}</text>`}).join('');
+  return`<svg viewBox="0 0 100 100" width="104" height="104">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="28" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+    ${ticks}${lbls}
+    <polygon points="${wx},${wy} ${wb1x},${wb1y} ${wb2x},${wb2y}" fill="#ff5c35" opacity=".95"/>
+    <line x1="50" y1="50" x2="${wx}" y2="${wy}" stroke="#ff5c35" stroke-width="1.5" opacity=".3"/>
+    ${ra}<circle cx="50" cy="50" r="3" fill="#0a0c10" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+  </svg>`;
+}
+
+function getDayIndices(h,dayOffset){
+  const now=new Date(),target=new Date(now);
+  target.setDate(target.getDate()+dayOffset);
+  const y=target.getFullYear(),mo=target.getMonth(),d=target.getDate();
+  return h.time.reduce((acc,t,i)=>{const dt=new Date(t);if(dt.getFullYear()===y&&dt.getMonth()===mo&&dt.getDate()===d)acc.push(i);return acc;},[]);
+}
+
+function findBestWindow(h,indices){
+  if(!indices.length)return null;
+  const dayIdx=indices.filter(i=>{const hh=new Date(h.time[i]).getHours();return hh>=7&&hh<=18;});
+  const search=dayIdx.length?dayIdx:indices;
+  let bestScore=-1,bestStart=search[0];
+  search.forEach(i=>{
+    const i1=Math.min(i+1,h.time.length-1),i2=Math.min(i+2,h.time.length-1);
+    const s=calcScore((h.precipitation[i]+h.precipitation[i1]+h.precipitation[i2])/3,(h.windspeed_10m[i]+h.windspeed_10m[i1]+h.windspeed_10m[i2])/3,Math.max(h.windgusts_10m[i],h.windgusts_10m[i1],h.windgusts_10m[i2]),(h.temperature_2m[i]+h.temperature_2m[i1]+h.temperature_2m[i2])/3,h.weathercode[i1]);
+    if(s>bestScore){bestScore=s;bestStart=i;}
+  });
+  return{idx:bestStart,score:bestScore};
+}
+
+function renderDetail(h,idx){
+  const temp=h.temperature_2m[idx],feels=h.apparent_temperature[idx],rain=h.precipitation[idx],prob=h.precipitation_probability[idx],wmo=h.weathercode[idx],cloud=h.cloudcover[idx],wind=h.windspeed_10m[idx],gust=h.windgusts_10m[idx],wdir=h.winddirection_10m[idx],isDay=h.is_day[idx];
+  const sc=calcScore(rain,wind,gust,temp,wmo),rec=dirRec(wdir,wind),tips=cyclingTips(temp,feels,wind,gust,rain,wmo,prob);
+  let vc,verdict,emoji;
+  if(sc>=78){vc="#e8ff47";verdict="Vyjet!";emoji="🟢"}
+  else if(sc>=55){vc="#e8ff47";verdict="Dá se vyjet";emoji="🟡"}
+  else if(sc>=35){vc="#ff5c35";verdict="Rozmysli si to";emoji="🟠"}
+  else{vc="#ff5c35";verdict="Zůstaň doma";emoji="🔴"}
+  const alerts=[];
+  if(rain>3)alerts.push({t:"danger",m:`Silný déšť ${rain.toFixed(1)} mm/h – nedoporučuji vyjet`});
+  else if(rain>0.5)alerts.push({t:"warn",m:`Déšť ${rain.toFixed(1)} mm/h – počítej s mokrem`});
+  if(gust>60)alerts.push({t:"danger",m:`Nebezpečné nárazy ${Math.round(gust)} km/h!`});
+  else if(gust>40)alerts.push({t:"warn",m:`Silné nárazy větru ${Math.round(gust)} km/h`});
+  if(temp<2)alerts.push({t:"warn",m:`Teplota ${temp.toFixed(1)}°C – pozor na náledí`});
+  let recDeg=null;
+  if(wind>=15){const cw=(wdir+90)%360,ccw=(wdir-90+360)%360,tail=(wdir+180)%360;recDeg=adiff(cw,tail)<=adiff(ccw,tail)?cw:ccw;}
+  return`
+    ${alerts.map(a=>`<div class="alert ${a.t}">${a.t==="danger"?"🔴":"🟡"} ${a.m}</div>`).join("")}
+    <div class="verdict" style="--vc:${vc}">
+      <div class="v-label">// Doporučení</div>
+      <div class="v-main" style="color:${vc}">${emoji} ${verdict}</div>
+      <div class="v-score">Skóre ${sc} / 100</div>
+      <div class="v-sub">${wmoIcon(wmo,isDay)} ${WMO[wmo]||"Neznámo"} · ${Math.round(temp)}°C · pocitově ${Math.round(feels)}°C</div>
+    </div>
+    <div class="card">
+      <div class="compass-card">
+        ${compass(wdir,recDeg)}
+        <div>
+          <div class="d-label">Vítr fouká z</div>
+          <div class="d-wind">${DIRS_FULL[d2dir(wdir)]} · ${Math.round(wind)} km/h</div>
+          <div class="d-label">Doporučený směr jízdy</div>
+          <div class="d-rec">${rec.text}</div>
+          <div class="d-town">${rec.town}</div>
+          <div class="d-reason">${rec.reason}</div>
+        </div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><div class="s-label">Teplota</div><div class="s-val">${Math.round(temp)}<span class="s-unit">°C</span></div><div class="s-sub">pocitově ${Math.round(feels)}°C</div></div>
+      <div class="stat"><div class="s-label">Vítr</div><div class="s-val" style="color:${wc(wind)}">${Math.round(wind)}<span class="s-unit">km/h</span></div><div class="s-sub">nárazy ${Math.round(gust)} km/h</div></div>
+      <div class="stat"><div class="s-label">Srážky/hod</div><div class="s-val" style="color:${rc(rain)}">${rain.toFixed(1)}<span class="s-unit">mm</span></div><div class="s-sub">pravděp. ${prob}%</div></div>
+      <div class="stat"><div class="s-label">Oblačnost</div><div class="s-val">${cloud}<span class="s-unit">%</span></div><div class="s-sub">${WMO[wmo]||""}</div></div>
+    </div>
+    ${tips.length?`<div class="card"><div class="sec-label">// Tipy pro výjezd</div>${tips.map(t=>`<div class="tip-row"><span class="tip-icon">${t.icon}</span><div><span class="tip-cat">${t.cat}</span>${t.text}</div></div>`).join("")}</div>`:""}`;
+}
+
+function renderHourlyStrip(h,indices,selIdx){
+  const maxW=Math.max(...indices.map(i=>h.windspeed_10m[i]),1);
+  return`<div class="card"><div class="sec-label">// Hodinový přehled · klikni na hodinu</div>
+    <div class="h-head"><span>čas</span><span></span><span>vítr</span><span style="text-align:right">déšť</span><span style="text-align:right">km/h</span></div>
+    ${indices.map(i=>{
+      const t=new Date(h.time[i]),hh=String(t.getHours()).padStart(2,"0")+":00";
+      const w=h.windspeed_10m[i],pct=Math.round(w/maxW*100),bc=wc(w);
+      const r=h.precipitation[i],rp=h.precipitation_probability[i],isSel=i===selIdx;
+      return`<div class="hrow${isSel?" sel":""}" data-idx="${i}">
+        <span class="h-time" style="color:${isSel?"#e8ff47":"#6b7280"}">${hh}</span>
+        <span>${wmoIcon(h.weathercode[i],h.is_day[i])}</span>
+        <div class="hbar-bg"><div class="hbar" style="width:${pct}%;background:${bc}"></div></div>
+        <span style="color:${r>0.5?"#35c8ff":"#374151"};text-align:right">${rp}%</span>
+        <span style="color:${bc};text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:700">${Math.round(w)}</span>
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+function nowIndex(h){
+  const now=new Date();
+  let base=0,minD=Infinity;
+  h.time.forEach((t,i)=>{const d=Math.abs(new Date(t)-now);if(d<minD){minD=d;base=i;}});
+  return base;
+}
+
+function render(data,day){
+  const h=data.hourly;
+  const indices=getDayIndices(h,day);
+  if(!indices.length){document.getElementById("app").innerHTML='<div class="err">Data pro tento den nejsou dostupná.</div>';return;}
+
+  // Urči zobrazenou hodinu: _selIdx pokud patří tomuto dni, jinak první rozumná hodina
+  let dispIdx;
+  if(_selIdx!=null && indices.includes(_selIdx)){
+    dispIdx=_selIdx;
+  } else {
+    // Výchozí: pro dnešek = aktuální hodina, pro ostatní = nejlepší okno
+    if(day===0){
+      dispIdx=nowIndex(h);
+    } else {
+      const bw=findBestWindow(h,indices);
+      dispIdx=bw?bw.idx:indices[0];
+    }
+    _selIdx=dispIdx;
+  }
+
+  let html='';
+
+  if(day===0){
+    // Dnešek: jen detail + hodinový přehled celého dne
+    html=renderDetail(h,dispIdx)+
+         renderHourlyStrip(h,indices,dispIdx)+
+         `<div class="foot">Data: <a href="https://open-meteo.com">open-meteo.com</a> · bezplatné · bez API klíče · auto-refresh 15 min</div>`;
+  } else {
+    // Budoucí dny: datum + denní souhrn + detail + hodinový přehled
+    const bw=findBestWindow(h,indices);
+    const dt=new Date(h.time[indices[0]]);
+    const daytime=indices.filter(i=>{const hh=new Date(h.time[i]).getHours();return hh>=7&&hh<=20;});
+    const use=daytime.length?daytime:indices;
+    const avgTemp=use.reduce((a,i)=>a+h.temperature_2m[i],0)/use.length;
+    const maxWind=Math.max(...use.map(i=>h.windspeed_10m[i]));
+    const maxGust=Math.max(...use.map(i=>h.windgusts_10m[i]));
+    const totalRain=use.reduce((a,i)=>a+h.precipitation[i],0);
+    const domWmo=h.weathercode[use[Math.floor(use.length/2)]];
+    let bestHtml='';
+    if(bw){
+      const bt=new Date(h.time[bw.idx]),bt2=new Date(h.time[Math.min(bw.idx+2,h.time.length-1)]);
+      const bLabel=`${String(bt.getHours()).padStart(2,"0")}:00 – ${String(bt2.getHours()).padStart(2,"0")}:00`;
+      const bV=bw.score>=78?"🟢 Výborné":bw.score>=55?"🟡 Přijatelné":bw.score>=35?"🟠 Podprůměrné":"🔴 Špatné podmínky";
+      bestHtml=`<div class="bestwin"><div class="bw-label">// Nejlepší okno pro výjezd</div><div class="bw-time">${bLabel}</div><div class="bw-sub">${bV} · skóre ${bw.score}/100<br>${Math.round(h.temperature_2m[bw.idx])}°C · vítr ${Math.round(h.windspeed_10m[bw.idx])} km/h · srážky ${h.precipitation[bw.idx].toFixed(1)} mm/h</div></div>`;
+    }
+    html=`<div class="day-label">📅 ${CZ_DAYS[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.</div>`+
+      bestHtml+
+      `<div class="stats-grid">
+        <div class="stat"><div class="s-label">Prům. teplota</div><div class="s-val">${Math.round(avgTemp)}<span class="s-unit">°C</span></div><div class="s-sub">${WMO[domWmo]||""}</div></div>
+        <div class="stat"><div class="s-label">Max. vítr</div><div class="s-val" style="color:${wc(maxWind)}">${Math.round(maxWind)}<span class="s-unit">km/h</span></div><div class="s-sub">nárazy ${Math.round(maxGust)} km/h</div></div>
+        <div class="stat"><div class="s-label">Srážky celkem</div><div class="s-val" style="color:${rc(totalRain/use.length)}">${totalRain.toFixed(1)}<span class="s-unit">mm</span></div><div class="s-sub">za celý den</div></div>
+        <div class="stat"><div class="s-label">Podmínky</div><div class="s-val" style="font-size:2rem">${wmoIcon(domWmo,1)}</div><div class="s-sub">${WMO[domWmo]||""}</div></div>
+      </div>`+
+      renderDetail(h,dispIdx)+
+      renderHourlyStrip(h,indices,dispIdx)+
+      `<div class="foot">Data: <a href="https://open-meteo.com">open-meteo.com</a> · bezplatné · bez API klíče</div>`;
+  }
+
+  document.getElementById("app").innerHTML=html;
+  // Připoj click listenery na hourly řádky
+  document.querySelectorAll(".hrow[data-idx]").forEach(el=>{
+    el.addEventListener("click",()=>{
+      _selIdx=parseInt(el.dataset.idx);
+      // Zruš aktivní stav offset tlačítek (uživatel vybral konkrétní hodinu)
+      document.querySelectorAll("[data-offset]").forEach(b=>b.classList.remove("active"));
+      render(_data,_day);
+    });
+  });
+}
+
+async function load(){
+  document.getElementById("app").innerHTML='<div class="loading"><div class="spin">◌</div><br>Načítám data…</div>';
+  const url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weathercode,cloudcover,windspeed_10m,windgusts_10m,winddirection_10m,is_day&current_weather=true&wind_speed_unit=kmh&timezone=Europe/Prague&forecast_days=3";
+  const tryFetch=async u=>{const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();};
+  try{_data=await tryFetch(url);}
+  catch(e){
+    try{const w=await tryFetch("https://api.allorigins.win/get?url="+encodeURIComponent(url));_data=JSON.parse(w.contents);}
+    catch(e2){
+      document.getElementById("app").innerHTML=`<div class="err">⚠️ Nepodařilo se načíst data.<br><br>Spusť lokální server:<br><code>python3 -m http.server 8080</code><br>Nebo nahraj na <strong>netlify.com/drop</strong><br><br><small style="opacity:.4">${e.message} / ${e2.message}</small><br><br><button class="btn-refresh" id="retryBtn" style="margin-top:10px;width:auto">↻ Zkusit znovu</button></div>`;
+      document.getElementById("retryBtn")?.addEventListener("click",load);
+      return;
+    }
+  }
+  const n=new Date();
+  document.getElementById("ts").textContent="Aktualizováno "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+  render(_data,_day);
+}
+
+// Bind controls
+document.querySelectorAll("[data-day]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    _day=parseInt(btn.dataset.day);
+    _selIdx=null; // reset výběru hodiny při přepnutí dne
+    document.querySelectorAll("[data-day]").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("hourRow").style.display=_day===0?"flex":"none";
+    // Reset offset tlačítek na "Teď"
+    document.querySelectorAll("[data-offset]").forEach(b=>b.classList.remove("active"));
+    document.querySelector("[data-offset='0']").classList.add("active");
+    if(_data)render(_data,_day);
+  });
+});
+document.querySelectorAll("[data-offset]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const offset=parseInt(btn.dataset.offset);
+    // Spočítej absolutní index pro daný offset od aktuální hodiny
+    const base=nowIndex(_data.hourly);
+    _selIdx=Math.min(base+offset,_data.hourly.time.length-1);
+    document.querySelectorAll("[data-offset]").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    if(_data)render(_data,_day);
+  });
+});
+document.getElementById("btnRefresh").addEventListener("click",load);
+
+load();
+setInterval(load,15*60*1000);
+})();
+</script>
+</body>
+</html>
